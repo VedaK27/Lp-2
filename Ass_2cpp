@@ -1,0 +1,130 @@
+#include <climits>
+#include <cmath>
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+struct Node {
+
+  int x;
+  int y;
+  int g;
+  int h;
+  int f;
+
+  // Initialize the Node :)
+  Node(int x, int y, int g, int h) {
+    this->x = x;
+    this->y = y;
+    this->g = g;
+    this->h = h;
+    this->f = g + h;
+  }
+};
+
+bool isValid(vector<vector<int>> &grid, int x, int y) {
+  int n = grid.size();
+  int m = grid[0].size();
+  // grid[x][y] = 0 indicates water so you cannot travel there ;
+  if (x < 0 || x >= n || y < 0 || y >= m || grid[x][y] == 0)
+    return false;
+  else
+    return true;
+}
+
+int heuristic(int currX, int currY, int goalX, int goalY) {
+
+  return abs(currX - goalX) + abs(currY - goalY);
+}
+
+struct Compare {
+  bool operator()(Node const &a, Node const &b) { return a.f > b.f; }
+};
+
+void visualizeGrid(vector<vector<int>> &grid) {
+  for (int i = 0; i < grid.size(); i++) {
+    for (int j = 0; j < grid[0].size(); j++) {
+      if (grid[i][j] == 0)
+        cout << "* ";
+      else
+        cout << "- ";
+    }
+
+    cout << endl;
+  }
+}
+void Astar(vector<vector<int>> &grid, int startX, int startY, int goalX,
+           int goalY) {
+
+  int n = grid.size();
+  int m = grid[0].size();
+
+  priority_queue<Node, vector<Node>, Compare> open;
+
+  vector<vector<bool>> closed(n, vector<bool>(m, false));
+  vector<vector<int>> gScore(n, vector<int>(m, INT_MAX));
+
+  gScore[startX][startY] = 0;
+
+  open.push(Node(startX, startY, 0, heuristic(startX, startY, goalX, goalY)));
+
+  int dx[] = {1, -1, 0, 0};
+  int dy[] = {0, 0, 1, -1};
+
+  while (!open.empty()) {
+
+    Node curr = open.top();
+    open.pop();
+
+    int x = curr.x;
+    int y = curr.y;
+
+    if (closed[x][y])
+      continue;
+
+    closed[x][y] = true;
+
+    if (x == goalX && y == goalY) {
+
+      cout << "Reached Goal, Cost = " << curr.g << endl;
+      return;
+    }
+
+    for (int i = 0; i < 4; i++) {
+
+      int nx = x + dx[i];
+      int ny = y + dy[i];
+
+      if (!isValid(grid, nx, ny))
+        continue;
+      if (closed[nx][ny])
+        continue;
+
+      int newG = curr.g + 1;
+
+      if (newG < gScore[nx][ny]) {
+
+        gScore[nx][ny] = newG;
+
+        int newH = heuristic(nx, ny, goalX, goalY);
+
+        open.push(Node(nx, ny, newG, newH));
+      }
+    }
+  }
+
+  cout << "No Path Found!" << endl;
+}
+
+int main() {
+
+  vector<vector<int>> grid = {
+      {1, 0, 1, 0}, {1, 0, 0, 0}, {1, 1, 1, 1}, {1, 0, 0, 1}};
+
+  visualizeGrid(grid);
+
+  Astar(grid, 0, 0, 3, 3);
+
+  return 0;
+}
